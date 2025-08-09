@@ -33,12 +33,26 @@ export const transactions = pgTable("transactions", {
   timestamp: timestamp("timestamp").notNull(),
   amount: decimal("amount", { precision: 18, scale: 8 }).notNull(),
   fee: decimal("fee", { precision: 10, scale: 2 }),
+  feeRate: decimal("fee_rate", { precision: 10, scale: 2 }),
   type: text("type").notNull(), // 'regular', 'coinbase', 'multisig'
   status: text("status").notNull().default("confirmed"), // 'confirmed', 'pending', 'failed'
+  confirmations: integer("confirmations").default(12),
+  confirmedAfter: text("confirmed_after").default("After 4 minutes"),
   inputs: text("inputs").array(), // JSON array of input addresses
   outputs: text("outputs").array(), // JSON array of output addresses
+  inputAmounts: text("input_amounts").array(), // Amounts for each input
+  outputAmounts: text("output_amounts").array(), // Amounts for each output
   isMultisig: boolean("is_multisig").default(false),
   multisigType: text("multisig_type"), // e.g., "2 of 3"
+  features: text("features").array(), // ['SegWit', 'Taproot', 'RBF']
+  audit: text("audit").default("Expected in Block"),
+  size: integer("size").default(192),
+  virtualSize: decimal("virtual_size", { precision: 10, scale: 1 }).default("109.5"),
+  adjustedVsize: decimal("adjusted_vsize", { precision: 10, scale: 1 }).default("109.5"),
+  weight: integer("weight").default(438),
+  version: integer("version").default(2),
+  locktime: integer("locktime").default(0),
+  sigops: integer("sigops").default(1),
 });
 
 export const timelineBlocks = pgTable("timeline_blocks", {

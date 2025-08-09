@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type Transaction, type Block } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Link } from "wouter";
 
 export function TransactionList() {
   const { data: blocks } = useQuery<Block[]>({
@@ -44,7 +45,9 @@ export function TransactionList() {
     return (
       <div key={tx.id} className="bg-mempool-dark-800 rounded-xl border border-mempool-dark-600 p-6">
         <div className="flex justify-between items-start mb-4">
-          <span className="text-cyan-400 font-mono text-sm">{tx.txHash}</span>
+          <Link href={`/tx/${tx.txHash}`} className="text-cyan-400 font-mono text-sm hover:underline cursor-pointer">
+            {tx.txHash}
+          </Link>
           <span className="text-mempool-text-400 text-sm">{formatTimestamp(tx.timestamp)}</span>
         </div>
         
