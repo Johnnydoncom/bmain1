@@ -1,0 +1,773 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Explorer - Mempool Clone</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bitcoin: '#F7931A',
+                        'dark-bg': '#1a1a1a',
+                        'card-bg': '#2d2d2d',
+                        'border-dark': '#374151'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'mono': ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-bg text-white font-sans">
+    <!-- Navigation Header -->
+    <nav class="bg-card-bg border-b border-border-dark px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-cube text-bitcoin text-2xl"></i>
+                    <span class="text-xl font-bold">mempool</span>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#dashboard" class="text-gray-300 hover:text-white transition-colors">Dashboard</a>
+                    <a href="#blocks" class="text-white border-b-2 border-bitcoin pb-1">Blocks</a>
+                    <a href="#transactions" class="text-gray-300 hover:text-white transition-colors">Transactions</a>
+                    <a href="#admin" class="text-gray-300 hover:text-white transition-colors">Admin</a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-4 text-sm">
+                    <div class="bg-green-500 w-3 h-3 rounded-full"></div>
+                    <span>859,674</span>
+                    <span class="text-gray-400">|</span>
+                    <span>4.7 MB</span>
+                    <span class="text-gray-400">|</span>
+                    <span>$97,234</span>
+                </div>
+                <button id="adminToggle" class="bg-bitcoin text-black px-4 py-2 rounded-lg font-medium hover:bg-orange-500 transition-colors">
+                    Admin
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Public Interface -->
+        <div id="publicInterface">
+            <!-- Block Information Card -->
+            <div class="bg-card-bg rounded-lg border border-border-dark p-6 mb-8">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center space-x-3">
+                        <h2 class="text-2xl font-bold">Block</h2>
+                        <span class="text-blue-400 text-2xl font-mono">909260</span>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                    <button class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Left Column -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Hash</label>
+                            <div class="flex items-center space-x-2">
+                                <span class="font-mono text-blue-400 break-all">0000000...603df68</span>
+                                <button class="text-gray-400 hover:text-white">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Timestamp</label>
+                            <div>
+                                <span class="font-mono">2025-08-09 08:47:03</span>
+                                <span class="text-gray-400 text-sm ml-2">(6 minutes ago)</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Size</label>
+                            <span class="font-mono">1.57 <span class="text-gray-400">MB</span></span>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Weight</label>
+                            <span class="font-mono">3.99 <span class="text-gray-400">WMU</span></span>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Health</label>
+                            <span class="bg-green-500 text-white px-2 py-1 rounded text-sm font-medium">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Fee span</label>
+                            <span class="font-mono">3.00 - 709 <span class="text-gray-400">sat/vB</span></span>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Median fee</label>
+                            <div>
+                                <span class="font-mono">-4 <span class="text-gray-400">sat/vB</span></span>
+                                <span class="text-green-500 ml-2">$0.71</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Total fees</label>
+                            <div>
+                                <span class="font-mono">0.046 <span class="text-gray-400">BTC</span></span>
+                                <span class="text-green-500 ml-2">$5,417</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Subsidy + fees</label>
+                            <div>
+                                <span class="font-mono">3.171 <span class="text-gray-400">BTC</span></span>
+                                <span class="text-green-500 ml-2">$370,033</span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="text-gray-400 text-sm block mb-1">Miner</label>
+                            <div class="flex items-center space-x-2">
+                                <span class="text-bitcoin">⚡</span>
+                                <span>Foundry USA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 mt-6 pt-6 border-t border-border-dark">
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                        Audit
+                    </button>
+                    <button class="bg-gray-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-gray-700 transition-colors">
+                        Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transaction List -->
+            <div class="bg-card-bg rounded-lg border border-border-dark">
+                <div class="p-6 border-b border-border-dark">
+                    <h3 class="text-xl font-bold mb-2">2,877 transactions</h3>
+                    <div class="flex justify-end">
+                        <nav class="flex space-x-2">
+                            <button class="text-gray-400 hover:text-white">«</button>
+                            <button class="text-gray-400 hover:text-white">‹</button>
+                            <button class="bg-purple-600 text-white w-8 h-8 rounded">1</button>
+                            <button class="text-blue-400 hover:text-white w-8 h-8 rounded">2</button>
+                            <button class="text-blue-400 hover:text-white w-8 h-8 rounded">3</button>
+                            <button class="text-blue-400 hover:text-white w-8 h-8 rounded">4</button>
+                            <button class="text-blue-400 hover:text-white w-8 h-8 rounded">5</button>
+                            <button class="text-gray-400 hover:text-white">›</button>
+                            <button class="text-gray-400 hover:text-white">»</button>
+                        </nav>
+                    </div>
+                </div>
+
+                <div class="divide-y divide-border-dark">
+                    <!-- Coinbase Transaction -->
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <a href="#" class="text-blue-400 font-mono text-sm hover:underline break-all">619ed9840b1427e624845647be7e477faafdec3c61b272301e69e721e67f73</a>
+                                    <span class="text-gray-400 text-sm">2025-08-09 07:42:42</span>
+                                </div>
+                                
+                                <div class="flex items-start space-x-8">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-6 h-6 bg-gray-600 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-coins text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm text-gray-400">Coinbase (Newly Generated Coins)</div>
+                                            <div class="font-mono text-xs text-gray-500">OP_Foundry USA Pool #drpool/mnnUQUIlSmmmajual7ul</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex-1">
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between">
+                                                <div class="flex items-center space-x-2">
+                                                    <a href="#" class="text-blue-400 font-mono text-sm hover:underline">bc1qwzrryqr3ja8w7hnja2spmkgf...pqud7k38</a>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="text-green-500">3.16178875 BTC</span>
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between text-sm text-gray-400">
+                                                <span>OP_RETURN</span>
+                                                <div class="flex items-center space-x-2">
+                                                    <span>0.00000000 BTC</span>
+                                                    <div class="w-4 h-4 border-2 border-gray-400 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="ml-4">
+                                <div class="bg-blue-600 text-white px-3 py-1 rounded-lg font-mono text-sm">
+                                    3.16178875 BTC
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Regular Transaction -->
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <a href="#" class="text-blue-400 font-mono text-sm hover:underline break-all">a9856c9582fe9e43afec6d0d83f83ee05b4c312021bdb3062b5be0dfb7b6df4d</a>
+                                    <span class="text-gray-400 text-sm">2025-08-09 07:42:42</span>
+                                </div>
+                                
+                                <div class="flex items-start space-x-8">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-minus text-xs text-white"></i>
+                                        </div>
+                                        <div>
+                                            <a href="#" class="text-blue-400 font-mono text-sm hover:underline">1FgufWHQ3ZuRaNNtw845MSZBAE...nlNYoTsz</a>
+                                            <div class="text-right text-sm">0.56628800 BTC</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex-1">
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between">
+                                                <a href="#" class="text-blue-400 font-mono text-sm hover:underline">1FgufWHQ3ZuRaNNtw845MSZB... nlNYoTsz</a>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="text-green-500">0.16561600 BTC</span>
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <a href="#" class="text-blue-400 font-mono text-sm hover:underline">3QFfrD3xiPQiwlPUW9XTT316CRiExXjaor</a>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="text-green-500">0.40000000 BTC</span>
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-2 text-sm text-gray-400">
+                                            <span>301 sat/vB</span>
+                                            <span class="mx-2">–</span>
+                                            <span>67,200 sats</span>
+                                            <span class="text-green-500 ml-2">$78.46</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="ml-4">
+                                <div class="bg-blue-600 text-white px-3 py-1 rounded-lg font-mono text-sm">
+                                    0.56561600 BTC
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Multisig Transaction -->
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <a href="#" class="text-blue-400 font-mono text-sm hover:underline break-all">91d31f71a3f5fb1333f5d0603234defa9a781657ce87b20d0db826436506987a</a>
+                                    <span class="text-gray-400 text-sm">2025-08-09 07:42:42</span>
+                                </div>
+                                
+                                <div class="flex items-start space-x-8">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                                            <i class="fas fa-minus text-xs text-white"></i>
+                                        </div>
+                                        <div>
+                                            <a href="#" class="text-blue-400 font-mono text-sm hover:underline">bc1qph7tuxzhv6nhwyjsaj7rmc32s...kq35u0fm</a>
+                                            <div class="text-right text-sm">0.20257894 BTC</div>
+                                            <div class="bg-bitcoin text-black px-2 py-1 rounded text-xs font-medium mt-1">
+                                                Multisig 2 of 3
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex-1">
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between">
+                                                <a href="#" class="text-blue-400 font-mono text-sm hover:underline">bc1quq3vnm7hlcguswlkz8qf6yu...msjs7xp2</a>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="text-green-500">0.01525450 BTC</span>
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <a href="#" class="text-blue-400 font-mono text-sm hover:underline">bc1qa5y9mk3c0pu3902nhef4zs...7sv9nvxj</a>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="text-green-500">0.02123473 BTC</span>
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <a href="#" class="text-blue-400 font-mono text-sm hover:underline">bc1q0wu0tqp2u3frunljh0hrei9p...zqeq89pn</a>
+                                                <div class="flex items-center space-x-2">
+                                                    <span class="text-green-500">0.16572221 BTC</span>
+                                                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-2 text-sm text-gray-400">
+                                            <span>151 sat/vB</span>
+                                            <span class="mx-2">–</span>
+                                            <span>36,750 sats</span>
+                                            <span class="text-green-500 ml-2">$42.91</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="ml-4">
+                                <div class="bg-blue-600 text-white px-3 py-1 rounded-lg font-mono text-sm">
+                                    0.20221144 BTC
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Interface -->
+        <div id="adminInterface" class="hidden">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold mb-6">Admin Dashboard</h2>
+                
+                <!-- Admin Navigation -->
+                <div class="bg-card-bg rounded-lg border border-border-dark mb-6">
+                    <div class="p-4 border-b border-border-dark">
+                        <nav class="flex space-x-6">
+                            <button class="admin-tab bg-bitcoin text-black px-4 py-2 rounded font-medium" data-tab="blocks">
+                                Blocks Management
+                            </button>
+                            <button class="admin-tab text-gray-400 hover:text-white px-4 py-2 rounded font-medium" data-tab="transactions">
+                                Transactions Management
+                            </button>
+                            <button class="admin-tab text-gray-400 hover:text-white px-4 py-2 rounded font-medium" data-tab="analytics">
+                                Analytics
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+
+                <!-- Blocks Management -->
+                <div id="blocks-tab" class="admin-content">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- Block Form -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <h3 class="text-xl font-bold mb-6">Add/Edit Block</h3>
+                            <form class="space-y-4" data-mock="true">
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Block Number</label>
+                                        <input type="number" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="909260" data-bind="block.number">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Health (%)</label>
+                                        <input type="number" min="0" max="100" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="100" data-bind="block.health">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Hash</label>
+                                    <input type="text" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-mono focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="0000000...603df68" data-bind="block.hash">
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Timestamp</label>
+                                        <input type="datetime-local" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" data-bind="block.timestamp">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Miner</label>
+                                        <input type="text" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="Foundry USA" data-bind="block.miner">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Size (MB)</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="1.57" data-bind="block.size">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Weight (WMU)</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="3.99" data-bind="block.weight">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Fee Span Min (sat/vB)</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="3.00" data-bind="block.feeSpanMin">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Fee Span Max (sat/vB)</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="709" data-bind="block.feeSpanMax">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Median Fee (sat/vB)</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="-4" data-bind="block.medianFee">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Median Fee USD</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="0.71" data-bind="block.medianFeeUSD">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Total Fees (BTC)</label>
+                                        <input type="number" step="0.00000001" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="0.046" data-bind="block.totalFees">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Total Fees USD</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="5417" data-bind="block.totalFeesUSD">
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Subsidy + Fees (BTC)</label>
+                                        <input type="number" step="0.00000001" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="3.171" data-bind="block.subsidyFees">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Subsidy + Fees USD</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="370033" data-bind="block.subsidyFeesUSD">
+                                    </div>
+                                </div>
+                                
+                                <div class="flex space-x-3 pt-4">
+                                    <button type="submit" class="bg-bitcoin text-black px-6 py-2 rounded-lg font-medium hover:bg-orange-500 transition-colors" data-event="click:handleBlockSubmit">
+                                        Save Block
+                                    </button>
+                                    <button type="button" class="bg-gray-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-700 transition-colors">
+                                        Reset
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Block Search & List -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <h3 class="text-xl font-bold mb-6">Block Management</h3>
+                            
+                            <!-- Search -->
+                            <div class="mb-4">
+                                <div class="flex space-x-2">
+                                    <input type="text" placeholder="Search blocks by number or hash..." class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" data-mock="true">
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Block List -->
+                            <div class="space-y-2" data-mock="true">
+                                <!-- @MAP: blocks.map(block => ( -->
+                                <div class="bg-gray-700 p-4 rounded-lg border border-gray-600">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <div class="font-mono text-blue-400" data-bind="block.number">909260</div>
+                                            <div class="text-sm text-gray-400" data-bind="block.hash">0000000...603df68</div>
+                                            <div class="text-sm text-gray-400" data-bind="block.timestamp">2025-08-09 08:47:03</div>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button class="bg-blue-600 text-white p-2 rounded hover:bg-blue-700 transition-colors" data-implementation="Should load block data into form for editing">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="bg-red-600 text-white p-2 rounded hover:bg-red-700 transition-colors" data-implementation="Should confirm before deleting block">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Transactions Management -->
+                <div id="transactions-tab" class="admin-content hidden">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- Transaction Form -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <h3 class="text-xl font-bold mb-6">Add/Edit Transaction</h3>
+                            <form class="space-y-4" data-mock="true">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Transaction Hash</label>
+                                    <input type="text" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-mono focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="619ed9840b1427e624845647be7e477faafdec3c61b272301e69e721e67f73" data-bind="transaction.hash">
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Block Number</label>
+                                        <input type="number" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="909260" data-bind="transaction.blockNumber">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Type</label>
+                                        <select class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" data-bind="transaction.type">
+                                            <option value="regular">Regular</option>
+                                            <option value="coinbase">Coinbase</option>
+                                            <option value="multisig">Multisig</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Amount (BTC)</label>
+                                        <input type="number" step="0.00000001" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="3.16178875" data-bind="transaction.amount">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-300 mb-2">Fee (sat/vB)</label>
+                                        <input type="number" step="0.01" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="301" data-bind="transaction.fee">
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Input Addresses (one per line)</label>
+                                    <textarea rows="3" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-mono focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="1FgufWHQ3ZuRaNNtw845MSZBAE...nlNYoTsz" data-bind="transaction.inputs"></textarea>
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Output Addresses (one per line)</label>
+                                    <textarea rows="3" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white font-mono focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" placeholder="bc1qwzrryqr3ja8w7hnja2spmkgf...pqud7k38" data-bind="transaction.outputs"></textarea>
+                                </div>
+                                
+                                <div class="flex space-x-3 pt-4">
+                                    <button type="submit" class="bg-bitcoin text-black px-6 py-2 rounded-lg font-medium hover:bg-orange-500 transition-colors" data-event="click:handleTransactionSubmit">
+                                        Save Transaction
+                                    </button>
+                                    <button type="button" class="bg-gray-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-gray-700 transition-colors">
+                                        Reset
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Transaction Search & List -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <h3 class="text-xl font-bold mb-6">Transaction Management</h3>
+                            
+                            <!-- Search -->
+                            <div class="mb-4">
+                                <div class="flex space-x-2">
+                                    <input type="text" placeholder="Search transactions by hash..." class="flex-1 bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-bitcoin focus:border-bitcoin" data-mock="true">
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Transaction List -->
+                            <div class="space-y-2" data-mock="true">
+                                <!-- @MAP: transactions.map(tx => ( -->
+                                <div class="bg-gray-700 p-4 rounded-lg border border-gray-600">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <div class="font-mono text-blue-400 text-sm truncate" data-bind="tx.hash">619ed9840b1427e6...</div>
+                                            <div class="text-sm text-gray-400">
+                                                <span data-bind="tx.type">Coinbase</span>
+                                                <span class="mx-2">•</span>
+                                                <span data-bind="tx.amount">3.16178875 BTC</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button class="bg-blue-600 text-white p-2 rounded hover:bg-blue-700 transition-colors" data-implementation="Should load transaction data into form for editing">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="bg-red-600 text-white p-2 rounded hover:bg-red-700 transition-colors" data-implementation="Should confirm before deleting transaction">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div id="analytics-tab" class="admin-content hidden">
+                    <div class="grid lg:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+                        <!-- Stats Cards -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Total Blocks</p>
+                                    <p class="text-2xl font-bold" data-bind="stats.totalBlocks">859,674</p>
+                                </div>
+                                <div class="bg-blue-600 p-3 rounded-lg">
+                                    <i class="fas fa-cube text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Total Transactions</p>
+                                    <p class="text-2xl font-bold" data-bind="stats.totalTransactions">2,547,891</p>
+                                </div>
+                                <div class="bg-green-600 p-3 rounded-lg">
+                                    <i class="fas fa-exchange-alt text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Avg Block Size</p>
+                                    <p class="text-2xl font-bold" data-bind="stats.avgBlockSize">1.4 MB</p>
+                                </div>
+                                <div class="bg-purple-600 p-3 rounded-lg">
+                                    <i class="fas fa-chart-bar text-white"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-400">Network Hash Rate</p>
+                                    <p class="text-2xl font-bold" data-bind="stats.hashRate">742 EH/s</p>
+                                </div>
+                                <div class="bg-bitcoin p-3 rounded-lg">
+                                    <i class="fas fa-bolt text-black"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Placeholder -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <!-- Block Size Chart -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <h3 class="text-lg font-bold mb-4">Block Size Trend</h3>
+                            <!-- A chart showing block size trends over time -->
+                            <div class="h-64 bg-gray-700 rounded-lg flex items-center justify-center" data-implementation="Use Chart.js or similar library">
+                                <span class="text-gray-400">Block Size Chart</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Transaction Volume Chart -->
+                        <div class="bg-card-bg rounded-lg border border-border-dark p-6">
+                            <h3 class="text-lg font-bold mb-4">Transaction Volume</h3>
+                            <!-- A chart showing transaction volume trends -->
+                            <div class="h-64 bg-gray-700 rounded-lg flex items-center justify-center" data-implementation="Use Chart.js or similar library">
+                                <span class="text-gray-400">Transaction Volume Chart</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Admin interface toggle
+            const adminToggle = document.getElementById('adminToggle');
+            const publicInterface = document.getElementById('publicInterface');
+            const adminInterface = document.getElementById('adminInterface');
+            
+            adminToggle?.addEventListener('click', function() {
+                if (adminInterface.classList.contains('hidden')) {
+                    adminInterface.classList.remove('hidden');
+                    publicInterface.classList.add('hidden');
+                    adminToggle.textContent = 'Public';
+                } else {
+                    adminInterface.classList.add('hidden');
+                    publicInterface.classList.remove('hidden');
+                    adminToggle.textContent = 'Admin';
+                }
+            });
+
+            // Admin tab switching
+            const adminTabs = document.querySelectorAll('.admin-tab');
+            const adminContents = document.querySelectorAll('.admin-content');
+            
+            adminTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    
+                    // Update tab active states
+                    adminTabs.forEach(t => {
+                        if (t === this) {
+                            t.classList.add('bg-bitcoin', 'text-black');
+                            t.classList.remove('text-gray-400', 'hover:text-white');
+                        } else {
+                            t.classList.remove('bg-bitcoin', 'text-black');
+                            t.classList.add('text-gray-400', 'hover:text-white');
+                        }
+                    });
+                    
+                    // Update content visibility
+                    adminContents.forEach(content => {
+                        if (content.id === targetTab + '-tab') {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // Copy hash functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('fa-copy')) {
+                    const hashElement = e.target.previousElementSibling;
+                    if (hashElement) {
+                        // TODO: Implement actual clipboard copy functionality
+                        console.log('Copying hash:', hashElement.textContent);
+                        
+                        // Visual feedback
+                        const originalIcon = e.target.className;
+                        e.target.className = 'fas fa-check';
+                        setTimeout(() => {
+                            e.target.className = originalIcon;
+                        }, 1000);
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
